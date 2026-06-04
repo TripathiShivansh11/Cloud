@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshBox Daily Prices</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17211b;
+      --muted: #607066;
+      --leaf: #176f4b;
+      --leaf-dark: #0f5136;
+      --tomato: #e95535;
+      --rice: #fffaf0;
+      --line: rgba(23, 33, 27, 0.12);
+      --shadow: 0 18px 44px rgba(23, 33, 27, 0.1);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--rice);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    header {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(135deg, var(--leaf), var(--tomato));
+      box-shadow: 0 12px 28px rgba(23, 111, 75, 0.22);
+      font-weight: 900;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .back-link {
+      min-height: 42px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .language-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 8px 24px rgba(23, 33, 27, 0.06);
+    }
+
+    .language-toggle button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      min-width: 54px;
+      color: var(--muted);
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .language-toggle button.active {
+      color: white;
+      background: var(--leaf-dark);
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 58px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 22px;
+      align-items: end;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      margin: 0 0 14px;
+      padding: 9px 13px;
+      border: 1px solid rgba(233, 85, 53, 0.22);
+      border-radius: 999px;
+      color: #9e321e;
+      background: rgba(233, 85, 53, 0.08);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(2.35rem, 5.8vw, 5rem);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .subheadline {
+      margin: 18px 0 0;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: clamp(1.02rem, 2vw, 1.22rem);
+      line-height: 1.65;
+    }
+
+    .date-card {
+      min-width: 220px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-left: 6px solid var(--leaf);
+      border-radius: 8px;
+      background: white;
+      box-shadow: var(--shadow);
+    }
+
+    .date-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.05rem;
+    }
+
+    .date-card span {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .dish-card {
+      min-height: 180px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      box-shadow: 0 12px 32px rgba(23, 33, 27, 0.07);
+    }
+
+    .dish-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.22rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .dish-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .price {
+      min-width: 78px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      color: var(--leaf-dark);
+      background: rgba(23, 111, 75, 0.09);
+      text-align: center;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .note {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border: 1px solid rgba(233, 85, 53, 0.2);
+      border-radius: 8px;
+      color: #8e3826;
+      background: rgba(233, 85, 53, 0.08);
+      font-weight: 750;
+    }
+
+    @media (max-width: 820px) {
+      header,
+      .hero {
+        align-items: flex-start;
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        flex-direction: column;
+      }
+
+      .nav-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .date-card {
+        width: 100%;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      header,
+      main {
+        width: min(100% - 24px, 1120px);
+      }
+
+      .nav-actions,
+      .language-toggle {
+        width: 100%;
+      }
+
+      .language-toggle {
+        justify-content: space-between;
+      }
+
+      .language-toggle button {
+        flex: 1;
+      }
+
+      .back-link {
+        width: 100%;
+        text-align: center;
+      }
+
+      .dish-card {
+        grid-template-columns: 1fr;
+      }
+
+      .price {
+        width: fit-content;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" aria-label="FreshBox Cloud Kitchen">
+      <div class="brand-mark" aria-hidden="true">FB</div>
+      <span data-i18n="brand">FreshBox Cloud Kitchen</span>
+    </div>
+
+    <div class="nav-actions">
+      <a class="back-link" href="../cloud-kitchen-landing.html" data-i18n="backLink">Back to home</a>
+      <div class="language-toggle" aria-label="Language selector">
+        <button class="active" type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="hi">हिंदी</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">Updated daily for Noida orders</p>
+        <h1 id="headline" data-i18n="headline">Today&apos;s fresh menu and prices.</h1>
+        <p class="subheadline" data-i18n="subheadline">
+          Choose from comforting Indian meals prepared fresh for homes, offices, and small gatherings.
+        </p>
+      </div>
+      <div class="date-card">
+        <strong data-i18n="dateTitle">Daily price board</strong>
+        <span data-i18n="dateText">Prices can be updated here every morning before orders open.</span>
+      </div>
+    </section>
+
+    <section class="menu-grid" aria-label="Indian cuisine price list">
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishOneTitle">Rice with Palak Paneer</h2>
+          <p data-i18n="dishOneText">Steamed rice served with creamy spinach paneer gravy.</p>
+        </div>
+        <span class="price">₹180</span>
+      </article>
+
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishTwoTitle">Roti with Paneer</h2>
+          <p data-i18n="dishTwoText">Soft rotis with homestyle paneer curry and light salad.</p>
+        </div>
+        <span class="price">₹170</span>
+      </article>
+
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishThreeTitle">Raita and Salads</h2>
+          <p data-i18n="dishThreeText">Cooling curd raita with fresh seasonal salad bowls.</p>
+        </div>
+        <span class="price">₹90</span>
+      </article>
+
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishFourTitle">Rajma Rice Bowl</h2>
+          <p data-i18n="dishFourText">Punjabi rajma served over warm jeera rice.</p>
+        </div>
+        <span class="price">₹150</span>
+      </article>
+
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishFiveTitle">Chole with Kulcha</h2>
+          <p data-i18n="dishFiveText">Spiced chole paired with soft kulcha and onion salad.</p>
+        </div>
+        <span class="price">₹160</span>
+      </article>
+
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishSixTitle">Dal Tadka with Jeera Rice</h2>
+          <p data-i18n="dishSixText">Yellow dal tempered with spices and served with cumin rice.</p>
+        </div>
+        <span class="price">₹140</span>
+      </article>
+
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishSevenTitle">Veg Biryani with Raita</h2>
+          <p data-i18n="dishSevenText">Aromatic vegetable biryani finished with fresh curd raita.</p>
+        </div>
+        <span class="price">₹190</span>
+      </article>
+
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishEightTitle">Masala Dosa with Sambar</h2>
+          <p data-i18n="dishEightText">Crisp dosa with potato masala, sambar, and chutney.</p>
+        </div>
+        <span class="price">₹130</span>
+      </article>
+
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishNineTitle">Pav Bhaji</h2>
+          <p data-i18n="dishNineText">Buttery pav served with rich Mumbai-style bhaji.</p>
+        </div>
+        <span class="price">₹120</span>
+      </article>
+
+      <article class="dish-card">
+        <div>
+          <h2 data-i18n="dishTenTitle">Aloo Paratha with Curd</h2>
+          <p data-i18n="dishTenText">Stuffed parathas served with curd, pickle, and butter.</p>
+        </div>
+        <span class="price">₹110</span>
+      </article>
+    </section>
+
+    <p class="note" data-i18n="note">Final prices may change based on portion size and bulk order quantity.</p>
+  </main>
+
+  <script>
+    const translations = {
+      en: {
+        brand: "FreshBox Cloud Kitchen",
+        backLink: "Back to home",
+        eyebrow: "Updated daily for Noida orders",
+        headline: "Today's fresh menu and prices.",
+        subheadline: "Choose from comforting Indian meals prepared fresh for homes, offices, and small gatherings.",
+        dateTitle: "Daily price board",
+        dateText: "Prices can be updated here every morning before orders open.",
+        dishOneTitle: "Rice with Palak Paneer",
+        dishOneText: "Steamed rice served with creamy spinach paneer gravy.",
+        dishTwoTitle: "Roti with Paneer",
+        dishTwoText: "Soft rotis with homestyle paneer curry and light salad.",
+        dishThreeTitle: "Raita and Salads",
+        dishThreeText: "Cooling curd raita with fresh seasonal salad bowls.",
+        dishFourTitle: "Rajma Rice Bowl",
+        dishFourText: "Punjabi rajma served over warm jeera rice.",
+        dishFiveTitle: "Chole with Kulcha",
+        dishFiveText: "Spiced chole paired with soft kulcha and onion salad.",
+        dishSixTitle: "Dal Tadka with Jeera Rice",
+        dishSixText: "Yellow dal tempered with spices and served with cumin rice.",
+        dishSevenTitle: "Veg Biryani with Raita",
+        dishSevenText: "Aromatic vegetable biryani finished with fresh curd raita.",
+        dishEightTitle: "Masala Dosa with Sambar",
+        dishEightText: "Crisp dosa with potato masala, sambar, and chutney.",
+        dishNineTitle: "Pav Bhaji",
+        dishNineText: "Buttery pav served with rich Mumbai-style bhaji.",
+        dishTenTitle: "Aloo Paratha with Curd",
+        dishTenText: "Stuffed parathas served with curd, pickle, and butter.",
+        note: "Final prices may change based on portion size and bulk order quantity."
+      },
+      hi: {
+        brand: "फ्रेशबॉक्स क्लाउड किचन",
+        backLink: "होम पर वापस जाएं",
+        eyebrow: "नोएडा ऑर्डर के लिए रोज अपडेट",
+        headline: "आज का ताजा मेनू और कीमतें.",
+        subheadline: "घर, ऑफिस और छोटे कार्यक्रमों के लिए ताजा तैयार भारतीय भोजन चुनें.",
+        dateTitle: "डेली प्राइस बोर्ड",
+        dateText: "ऑर्डर खुलने से पहले हर सुबह यहां कीमतें अपडेट की जा सकती हैं.",
+        dishOneTitle: "चावल के साथ पालक पनीर",
+        dishOneText: "क्रीमी पालक पनीर ग्रेवी के साथ स्टीम्ड चावल.",
+        dishTwoTitle: "रोटी के साथ पनीर",
+        dishTwoText: "घर जैसी पनीर करी और हल्के सलाद के साथ नरम रोटियां.",
+        dishThreeTitle: "रायता और सलाद",
+        dishThreeText: "ताजा मौसमी सलाद बाउल के साथ ठंडा दही रायता.",
+        dishFourTitle: "राजमा राइस बाउल",
+        dishFourText: "गरम जीरा राइस के ऊपर पंजाबी राजमा.",
+        dishFiveTitle: "कुलचा के साथ छोले",
+        dishFiveText: "नरम कुलचा और प्याज सलाद के साथ मसालेदार छोले.",
+        dishSixTitle: "जीरा राइस के साथ दाल तड़का",
+        dishSixText: "मसालेदार तड़के वाली पीली दाल और जीरा राइस.",
+        dishSevenTitle: "रायता के साथ वेज बिरयानी",
+        dishSevenText: "ताजा दही रायता के साथ खुशबूदार वेजिटेबल बिरयानी.",
+        dishEightTitle: "सांभर के साथ मसाला डोसा",
+        dishEightText: "आलू मसाला, सांभर और चटनी के साथ क्रिस्प डोसा.",
+        dishNineTitle: "पाव भाजी",
+        dishNineText: "रिच मुंबई-स्टाइल भाजी के साथ बटरी पाव.",
+        dishTenTitle: "दही के साथ आलू पराठा",
+        dishTenText: "दही, अचार और मक्खन के साथ स्टफ्ड पराठे.",
+        note: "अंतिम कीमतें पोर्शन साइज और बल्क ऑर्डर की मात्रा के हिसाब से बदल सकती हैं."
+      }
+    };
+
+    const languageButtons = document.querySelectorAll("[data-lang]");
+    const translatableElements = document.querySelectorAll("[data-i18n]");
+
+    function setLanguage(language) {
+      document.documentElement.lang = language;
+      translatableElements.forEach((element) => {
+        const key = element.dataset.i18n;
+        element.textContent = translations[language][key];
+      });
+      languageButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.lang === language);
+      });
+    }
+
+    languageButtons.forEach((button) => {
+      button.addEventListener("click", () => setLanguage(button.dataset.lang));
+    });
+  </script>
+</body>
+</html>
